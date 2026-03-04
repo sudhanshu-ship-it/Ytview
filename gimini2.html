@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BG REMOVER BY SUDHANSHU</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂️</text></svg>">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        :root {
+            --primary-color: #3b82f6; /* Blue */
+            --secondary-color: #10b981; /* Green */
+            --bg-color: #0f172a; /* Dark Blue/Slate */
+            --card-color: #1e293b; /* Darker Slate */
+            --text-color: #f1f5f9; /* Light Gray */
+            --animation-speed: 0.3s;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh; 
+            overflow-x: hidden; 
+            position: relative;
+        }
+
+        /* --- Snowfall Animation (Barish) - FIXED POSITION --- */
+        .snow-container {
+            position: fixed; 
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh; 
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1; /* Content ke piche rahega */
+        }
+
+        .snow {
+            color: var(--text-color);
+            font-size: 14px;
+            opacity: 0.8;
+            position: absolute;
+            top: -10px;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        /* --- Main Layout and UI Design --- */
+        .container {
+            z-index: 10; 
+            width: 90%;
+            max-width: 800px;
+            background-color: var(--card-color);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            padding: 30px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            transform: scale(0.95);
+            animation: popIn 0.5s ease-out forwards;
+            margin: 50px auto; 
+        }
+
+        @keyframes popIn {
+            to {
+                transform: scale(1);
+            }
+        }
+
+        /* Header and Profile */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--primary-color);
+            letter-spacing: 1px;
+            text-shadow: 0 0 5px rgba(59, 130, 246, 0.5);
+        }
+
+        .profile-name {
+            font-size: 1.2em;
+            font-weight: 600;
+            background: linear-gradient(45deg, var(--secondary-color), #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            padding: 5px 10px;
+            border-radius: 8px;
+            transition: all var(--animation-speed) ease;
+        }
+
+        .profile-name:hover {
+            transform: scale(1.05);
+        }
+
+        /* Upload Section */
+        .upload-section {
+            border: 3px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 40px 20px;
+            cursor: pointer;
+            transition: all var(--animation-speed) ease;
+            margin-bottom: 30px;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .upload-section:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+
+        .upload-section input {
+            display: none;
+        }
+
+        .upload-text {
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+        
+        /* Image Preview */
+        .image-preview {
+            max-width: 100%;
+            height: auto;
+            max-height: 250px;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: none; /* Hidden by default */
+        }
+
+        /* Result Area */
+        .result-area {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            min-height: 200px;
+        }
+
+        .result-box {
+            width: 45%;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.05);
+            transition: transform var(--animation-speed) ease;
+        }
+
+        .result-box:hover {
+            transform: translateY(-5px);
+        }
+
+        .result-box h4 {
+            margin-top: 0;
+            color: var(--secondary-color);
+        }
+
+        .result-image {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .loading {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-top: 20px;
+            display: none;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--animation-speed) ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            text-decoration: none; /* for share/download */
+            display: inline-block;
+        }
+
+        .btn-process {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+        }
+
+        .btn-download {
+            background-color: var(--secondary-color);
+            color: var(--bg-color);
+            display: none; /* Hide until processing is done */
+        }
+        
+        .btn-share {
+            background-color: #ef4444; /* Red */
+            color: var(--text-color);
+            display: none; /* Hide until processing is done */
+        }
+
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 10px rgba(0, 0, 0, 0.3);
+            opacity: 0.9;
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Developer Option (Now a direct link) */
+        .developer-option {
+            margin-top: 40px; 
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: color var(--animation-speed) ease;
+            text-decoration: underline;
+            display: inline-block; /* Changed from p to a */
+        }
+
+        .developer-option:hover {
+            color: var(--primary-color);
+        }
+        
+        /* Modal removed as per user request */
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .logo {
+                font-size: 1.5em;
+            }
+            
+            .profile-name {
+                font-size: 1em;
+            }
+
+            .result-area {
+                flex-direction: column;
+            }
+
+            .result-box {
+                width: 100%;
+            }
+
+            .button-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="snow-container" id="snow-container"></div>
+
+    <div class="container">
+        
+        <div class="header">
+            <h1 class="logo">✂️ BG REMOVER BY SUDHANSHU</h1>
+            <span class="profile-name">Hay Sudhanshu</span> 
+        </div>
+
+        <div class="upload-section" onclick="document.getElementById('file-upload').click()">
+            <input type="file" id="file-upload" accept="image/*">
+            <p class="upload-text">📸 Click to **Upload Photo** or Drag & Drop Here</p>
+            <img id="original-image-preview" class="image-preview" src="#" alt="Original Image">
+        </div>
+        
+        <p class="loading" id="loading-message">🚀 Processing Image... Please Wait.</p>
+
+        <div class="result-area">
+            <div class="result-box">
+                <h4>Original Image</h4>
+                <img id="original-display" class="result-image" src="#" alt="Original" style="display:none;">
+            </div>
+            <div class="result-box">
+                <h4>Background Removed</h4>
+                <img id="removed-display" class="result-image" src="#" alt="Removed BG" style="display:none;">
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn btn-process" id="process-btn" disabled>✨ Remove Background</button>
+            <a class="btn btn-download" id="download-btn" href="#" download="bg-removed-by-sudhanshu.png">⬇️ Download</a>
+            <button class="btn btn-share" id="share-btn" onclick="alert('Share feature is not fully implemented in this demo.')">📤 Share</button>
+        </div>
+        
+        <a href="https://t.me/modeapk17" target="_blank" class="developer-option">Developer</a>
+
+    </div>
+
+    <script>
+        // --- Configuration ---
+        const REMOVE_BG_API_URL = "https://api.remove.bg/v1.0/removebg";
+        
+        // 🔑 API Key Updated As Per User Request
+        const API_KEY = "ftE1RxF1981YptAEvV1HUB5U"; 
+
+        // --- DOM Elements ---
+        const fileUpload = document.getElementById('file-upload');
+        const originalImagePreview = document.getElementById('original-image-preview');
+        const processBtn = document.getElementById('process-btn');
+        const downloadBtn = document.getElementById('download-btn');
+        const shareBtn = document.getElementById('share-btn');
+        const originalDisplay = document.getElementById('original-display');
+        const removedDisplay = document.getElementById('removed-display');
+        const loadingMessage = document.getElementById('loading-message');
+        
+        // Developer Link/Modal related DOM elements removed
+
+        let uploadedFile = null;
+
+        // --- Event Listeners ---
+        fileUpload.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                uploadedFile = file;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    originalImagePreview.src = e.target.result;
+                    originalImagePreview.style.display = 'block';
+                    originalDisplay.src = e.target.result; // Also update display box
+                    originalDisplay.style.display = 'block';
+                    processBtn.disabled = false; // Enable process button
+                    // Reset removed image and buttons
+                    removedDisplay.style.display = 'none';
+                    removedDisplay.removeAttribute('src');
+                    downloadBtn.style.display = 'none';
+                    shareBtn.style.display = 'none';
+                    loadingMessage.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        processBtn.addEventListener('click', removeBackground);
+
+        // Developer Link event listener removed
+
+        // --- Functionality: Background Removal ---
+
+        async function removeBackground() {
+            if (!uploadedFile) {
+                alert('Please upload an image first.');
+                return;
+            }
+            
+            loadingMessage.style.display = 'block';
+            processBtn.disabled = true;
+            
+            const formData = new FormData();
+            formData.append('image_file', uploadedFile);
+            formData.append('size', 'auto'); // You can try changing this to 'full' but it might consume more credits.
+            formData.append('output_format', 'png');
+
+            try {
+                const response = await fetch(REMOVE_BG_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'X-Api-Key': API_KEY,
+                    },
+                    body: formData,
+                });
+
+                if (!response.ok) {
+                    let errorText = await response.text();
+                    try {
+                        const errorJson = JSON.parse(errorText);
+                        errorText = errorJson.errors ? errorJson.errors.map(e => e.title).join(', ') : response.statusText;
+                    } catch (e) {
+                        // If response is not JSON, use the status text
+                    }
+                    throw new Error(`API Error: ${response.status} (${errorText})`);
+                }
+
+                const blob = await response.blob();
+                const imageURL = URL.createObjectURL(blob);
+
+                removedDisplay.src = imageURL;
+                removedDisplay.style.display = 'block';
+                downloadBtn.href = imageURL;
+                downloadBtn.style.display = 'inline-block';
+                shareBtn.style.display = 'inline-block';
+                
+                alert('✅ Background Removed Successfully! (Check Display Boxes)');
+
+            } catch (error) {
+                console.error('Error removing background:', error);
+                alert(`❌ Failed to remove background: ${error.message}.\nCheck API Key, credits, and image type (Error 400 = Foreground not identified).`);
+            } finally {
+                loadingMessage.style.display = 'none';
+                processBtn.disabled = false;
+            }
+        }
+        
+        // --- Functionality: Snowfall (CSS and JS) ---
+        function createSnowflake() {
+            const snow = document.createElement('div');
+            snow.classList.add('snow');
+            snow.innerHTML = '❄️'; // Snow emoji
+            
+            // Randomize starting position and animation speed/duration
+            snow.style.left = Math.random() * 100 + 'vw';
+            snow.style.animationDuration = Math.random() * 3 + 5 + 's'; // 5s to 8s
+            snow.style.opacity = Math.random();
+            snow.style.fontSize = Math.random() * 10 + 10 + 'px'; // 10px to 20px
+            
+            document.getElementById('snow-container').appendChild(snow);
+            
+            // Remove snow when it reaches the bottom for performance
+            setTimeout(() => {
+                snow.remove();
+            }, parseFloat(snow.style.animationDuration) * 1000);
+        }
+
+        // Create snowflakes every 500ms
+        setInterval(createSnowflake, 500); 
+
+    </script>
+</body>
+</html>
